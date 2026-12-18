@@ -130,7 +130,9 @@ export function SettingManagerComponent<
     }
 
     const dashboardSettingIndicator = isDashboardControlled ? (
+        // TODO: Make dynamic
         <DashboardSettingIndicator
+            isControlled
             dashboardSettingLabel={props.setting.getDashboardSettingLabel() ?? ""}
             isValueValidHere={isValid || actuallyLoading || isBlocked}
         />

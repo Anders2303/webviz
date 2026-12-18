@@ -69,11 +69,16 @@ export function Settings({ workbenchSession, settingsContext }: ModuleSettingsPr
     const [selectedNodeKey, setSelectedNodeKey] = useAtom(selectedNodeKeyAtom);
     const [selectedEnsembleIdent, setSelectedEnsembleIdent] = useAtom(selectedEnsembleIdentAtom);
     const effectiveRealization = useAtomValue(effectiveRealizationAtom);
+
     const setSelectedRealization = useSetAtom(selectedRealizationAtom);
     const isRealizationDashboardControlled = useAtomValue(isRealizationDashboardControlledAtom);
     const effectiveDateTime = useAtomValue(effectiveDateTimeAtom);
     const setSelectedDateTime = useSetAtom(selectedDateTimeAtom);
     const isDateTimeDashboardControlled = useAtomValue(isDateTimeDashboardControlledAtom);
+
+    // TODO: make local easier to include in dashboard setting wrapper
+    const localSelectedRealization = useAtomValue(selectedRealizationAtom);
+    const localDateTime = useAtomValue(selectedDateTimeAtom);
 
     if (
         isRealizationDashboardControlled &&
@@ -205,6 +210,7 @@ export function Settings({ workbenchSession, settingsContext }: ModuleSettingsPr
                     <DashboardControlledSetting
                         label="Realization"
                         value={effectiveRealization.value}
+                        currentLocalValue={localSelectedRealization.value}
                         isValueValidHere={effectiveRealization.isValidInContext}
                         controlledBy={REALIZATION_DASHBOARD_SETTING}
                         isControlled={isRealizationDashboardControlled}
@@ -307,6 +313,7 @@ export function Settings({ workbenchSession, settingsContext }: ModuleSettingsPr
                     </Setting.Field>
                     <DashboardControlledSetting
                         label="Time step"
+                        currentLocalValue={localDateTime.value ? isoStringToTimestampUtcMs(localDateTime.value) : null}
                         value={effectiveDateTime.value ? isoStringToTimestampUtcMs(effectiveDateTime.value) : null}
                         isValueValidHere={effectiveDateTime.isLoading || effectiveDateTime.isValidInContext}
                         controlledBy={TIME_DASHBOARD_SETTING}

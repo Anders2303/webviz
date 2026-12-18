@@ -1,12 +1,16 @@
 import { Tune } from "@mui/icons-material";
 
+import { Button } from "@lib/components/Button";
 import { Tooltip } from "@lib/components/Tooltip";
 import { resolveClassNames } from "@lib/utils/resolveClassNames";
 
 export type DashboardSettingIndicatorProps = {
+    isControlled: boolean;
     dashboardSettingLabel: string;
     // Whether the dashboard value is available in the context of the setting it controls. @default true
     isValueValidHere?: boolean;
+
+    onAddToDashboardSettings?: () => void;
 };
 
 /**
@@ -19,6 +23,22 @@ export function DashboardSettingIndicator(props: DashboardSettingIndicatorProps)
     const tooltip = isValueValidHere
         ? `Controlled by the dashboard setting "${props.dashboardSettingLabel}"`
         : `Controlled by the dashboard setting "${props.dashboardSettingLabel}", whose value is not available here`;
+
+    if (!props.isControlled) {
+        return (
+            <Tooltip delay="long" content="Add this as a dashboard settings" side="right">
+                <Button
+                    layoutClassName="opacity-0 focus-visible:opacity-100 hover:opacity-100 transition-opacity"
+                    size="small"
+                    iconOnly
+                    variant="ghost"
+                    onClick={props.onAddToDashboardSettings}
+                >
+                    <Tune fontSize="inherit" />
+                </Button>
+            </Tooltip>
+        );
+    }
 
     return (
         <Tooltip content={tooltip} side="right">

@@ -1,11 +1,14 @@
 import React from "react";
 
+import { useAtomValue } from "jotai";
+
 import type { SettingAnnotation } from "@lib/components/Setting";
 import { useSettingReportFieldAnnotations, useSettingReportFieldStatus } from "@lib/components/Setting";
 import { TextInput } from "@lib/components/TextInput";
 import { resolveClassNames } from "@lib/utils/resolveClassNames";
 
 import type { DashboardSettingDefinition } from "../DashboardSettingDefinition";
+import { DashboardSettingsServiceAtom } from "../DashboardSettingsServiceAtom";
 
 import { DashboardSettingIndicator } from "./DashboardSettingIndicator";
 
@@ -14,6 +17,8 @@ export type DashboardControlledSettingProps<TValue> = {
     label: string;
     // The dashboard value
     value: TValue;
+    // The value to use when quick-adding the value
+    currentLocalValue?: TValue;
     // Whether the dashboard value is valid in the context of the setting it controls
     isValueValidHere: boolean;
     // Whether the setting is currently controlled by the dashboard setting
@@ -36,6 +41,8 @@ export type DashboardControlledSettingProps<TValue> = {
  * valid here) while controlled.
  */
 export function DashboardControlledSetting<TValue>(props: DashboardControlledSettingProps<TValue>): React.ReactNode {
+    const dashboardSettingsService = useAtomValue(DashboardSettingsServiceAtom);
+
     const isInvalidDashboardValue = props.isControlled && !props.isValueValidHere;
     const shouldReportInvalidDashboardValue = isInvalidDashboardValue && !props.isDisabled;
 
@@ -60,16 +67,18 @@ export function DashboardControlledSetting<TValue>(props: DashboardControlledSet
     useSettingReportFieldAnnotations(annotations);
     useSettingReportFieldStatus(fieldStatus);
 
-    const label = props.isControlled ? (
+    const label = (
         <span className="gap-x-2xs flex items-center">
             {props.label}
             <DashboardSettingIndicator
+                isControlled={props.isControlled}
                 dashboardSettingLabel={props.controlledBy.label}
                 isValueValidHere={props.isValueValidHere}
+                onAddToDashboardSettings={() => {
+                    dashboardSettingsService?.addSetting(props.controlledBy, { value: props.currentLocalValue });
+                }}
             />
         </span>
-    ) : (
-        props.label
     );
 
     function wrapSetting(editor: React.ReactNode): React.ReactNode {
