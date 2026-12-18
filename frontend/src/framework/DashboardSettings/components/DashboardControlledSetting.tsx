@@ -79,13 +79,17 @@ export function DashboardControlledSetting<TValue>(props: DashboardControlledSet
 
         if (!props.isValueValidHere) {
             return (
-                <i
-                    className={resolveClassNames("text-info-subtle text-body-sm", {
-                        "opacity-50": props.isDisabled,
-                    })}
+                <div
+                    className={resolveClassNames(
+                        // Should match height of text-input
+                        "min-h-selectable-md text-warning-subtle text-body-sm flex items-center",
+                        {
+                            "opacity-50": props.isDisabled,
+                        },
+                    )}
                 >
-                    Dashboard value not valid here
-                </i>
+                    <i>Dashboard value not valid here</i>
+                </div>
             );
         }
 
