@@ -2,6 +2,7 @@ import React from "react";
 
 import type { SettingAnnotation } from "@lib/components/Setting";
 import { useSettingReportFieldAnnotations, useSettingReportFieldStatus } from "@lib/components/Setting";
+import { TextInput } from "@lib/components/TextInput";
 import { resolveClassNames } from "@lib/utils/resolveClassNames";
 
 import type { DashboardSettingDefinition } from "../DashboardSettingDefinition";
@@ -23,7 +24,7 @@ export type DashboardControlledSettingProps<TValue> = {
     // The dashboard setting controlling the value - provides the default representation of it
     controlledBy: DashboardSettingDefinition<TValue, any>;
     // Opt-out of the dashboard setting's value representation
-    valueRepresentation?: (value: TValue) => React.ReactNode;
+    valueRepresentation?: (value: TValue) => string;
     // Render prop receiving the label (with the dashboard setting indicator while controlled) and a function wrapping
     // the setting's regular editor - which is replaced by the dashboard value while the setting is controlled
     children: (label: React.ReactNode, wrapSetting: (editor: React.ReactNode) => React.ReactNode) => React.ReactNode;
@@ -89,11 +90,15 @@ export function DashboardControlledSetting<TValue>(props: DashboardControlledSet
         }
 
         return (
-            <span className={resolveClassNames("text-body-sm", { "opacity-50": props.isDisabled })}>
-                {props.valueRepresentation
-                    ? props.valueRepresentation(props.value)
-                    : props.controlledBy.valueRepresentation(props.value)}
-            </span>
+            <TextInput
+                layoutClassName="text-accent-subtle"
+                readOnly
+                value={
+                    props.valueRepresentation
+                        ? props.valueRepresentation(props.value)
+                        : props.controlledBy.valueRepresentation(props.value)
+                }
+            />
         );
     }
 

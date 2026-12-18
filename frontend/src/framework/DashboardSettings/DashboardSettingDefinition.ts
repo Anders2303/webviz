@@ -52,7 +52,7 @@ export type DashboardSettingOptions<TValue, TConstraints> = {
 
     // Text representation of a value, e.g. shown by settings controlled by this dashboard setting. Defaults to
     // `String(value)`, and "-" for `null`/`undefined`.
-    valueRepresentation?: (value: TValue) => React.ReactNode;
+    valueRepresentation?: (value: TValue) => string;
 
     // The control rendered for the setting in the dashboard settings panel.
     Component: React.ComponentType<DashboardSettingComponentProps<TValue, TConstraints>>;
@@ -97,7 +97,7 @@ export class DashboardSettingDefinition<TValue, TConstraints> {
     private readonly _fixupValue?: (value: TValue, constraints: TConstraints) => TValue;
     private readonly _serializeValue?: (value: TValue) => unknown;
     private readonly _deserializeValue?: (serializedValue: unknown) => TValue;
-    private readonly _valueRepresentation?: (value: TValue) => React.ReactNode;
+    private readonly _valueRepresentation?: (value: TValue) => string;
 
     constructor(options: DashboardSettingOptions<TValue, TConstraints>) {
         this.key = options.key;
@@ -174,7 +174,7 @@ export class DashboardSettingDefinition<TValue, TConstraints> {
         return serializedValue as TValue;
     }
 
-    valueRepresentation(value: TValue): React.ReactNode {
+    valueRepresentation(value: TValue): string {
         if (this._valueRepresentation) {
             return this._valueRepresentation(value);
         }
