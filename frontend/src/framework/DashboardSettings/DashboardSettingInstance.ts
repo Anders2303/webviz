@@ -12,6 +12,7 @@ export enum DashboardSettingInstanceTopic {
     IS_SETTLING = "IS_SETTLING",
     SOURCE_COUNT = "SOURCE_COUNT",
     CONSTRAINT_OVERRIDE = "CONSTRAINT_OVERRIDE",
+    SHOW_HIGHLIGHT = "SHOW_HIGHLIGHT",
 }
 
 // Where the current value came from. Follows the same fix-up strategy as `persistableFixableAtom` and
@@ -43,6 +44,7 @@ export type DashboardSettingInstanceTopicPayloads<TValue, TConstraints> = {
     [DashboardSettingInstanceTopic.IS_SETTLING]: boolean;
     [DashboardSettingInstanceTopic.SOURCE_COUNT]: number;
     [DashboardSettingInstanceTopic.CONSTRAINT_OVERRIDE]: TConstraints | null;
+    [DashboardSettingInstanceTopic.SHOW_HIGHLIGHT]: boolean;
 };
 
 // A constraint source is anything contributing options to a dashboard setting - currently the consumer
@@ -81,6 +83,8 @@ export class DashboardSettingInstance<TValue, TConstraints> implements PublishSu
     private _valueSource: DashboardSettingValueSource;
     private _isValueValid = true;
 
+    private _highlighted = false;
+
     private readonly _constraintSources = new Map<string, ConstraintSourceState<TConstraints>>();
 
     // Forces the aggregated constraints to a fixed set (e.g. from a template), bypassing whatever the
@@ -106,7 +110,7 @@ export class DashboardSettingInstance<TValue, TConstraints> implements PublishSu
     ) {
         this._definition = definition;
         this._combineStrategy = options?.combineStrategy ?? DashboardSettingCombineStrategy.UNION;
-        this._value =options && "value" in options ? (options.value as TValue) : definition.defaultValue;
+        this._value = options && "value" in options ? (options.value as TValue) : definition.defaultValue;
         this._valueSource = options?.valueSource ?? DashboardSettingValueSource.USER;
         this._constraintOverride = options?.constraintOverride ?? null;
         this._aggregatedConstraints = this._constraintOverride ?? definition.initialConstraints;
@@ -146,6 +150,16 @@ export class DashboardSettingInstance<TValue, TConstraints> implements PublishSu
 
     getConstraintOverride(): TConstraints | null {
         return this._constraintOverride;
+    }
+
+    getHighlight(): boolean {
+        return this._highlighted;
+    }
+
+    setHighlight(show: boolean): void {
+        this._highlighted = show;
+
+        this._publishSubscribeDelegate.notifySubscribers(DashboardSettingInstanceTopic.SHOW_HIGHLIGHT);
     }
 
     setValue(value: TValue, valueSource: DashboardSettingValueSource = DashboardSettingValueSource.USER): void {
@@ -273,6 +287,8 @@ export class DashboardSettingInstance<TValue, TConstraints> implements PublishSu
                     return this._constraintSources.size;
                 case DashboardSettingInstanceTopic.CONSTRAINT_OVERRIDE:
                     return this._constraintOverride;
+                case DashboardSettingInstanceTopic.SHOW_HIGHLIGHT:
+                    return this._highlighted;
                 default:
                     throw new Error(`Unknown topic: ${topic}`);
             }
@@ -281,7 +297,9 @@ export class DashboardSettingInstance<TValue, TConstraints> implements PublishSu
         return snapshotGetter;
     }
 
-    getPublishSubscribeDelegate(): PublishSubscribeDelegate<DashboardSettingInstanceTopicPayloads<TValue, TConstraints>> {
+    getPublishSubscribeDelegate(): PublishSubscribeDelegate<
+        DashboardSettingInstanceTopicPayloads<TValue, TConstraints>
+    > {
         return this._publishSubscribeDelegate;
     }
 

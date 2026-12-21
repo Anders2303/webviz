@@ -1,6 +1,6 @@
 import React from "react";
 
-import { Add, Close, Delete, Tune } from "@mui/icons-material";
+import { Add, Close, Delete, Highlight, Tune } from "@mui/icons-material";
 
 import {
     useDashboardSettingInstances,
@@ -156,7 +156,15 @@ function DashboardSettingField(props: DashboardSettingFieldProps): React.ReactNo
     const isSettling = useDashboardSettingInstanceTopic(props.instance, DashboardSettingInstanceTopic.IS_SETTLING);
     const sourceCount = useDashboardSettingInstanceTopic(props.instance, DashboardSettingInstanceTopic.SOURCE_COUNT);
 
-    const setActiveDashboardSettingUsageShown = useSetGuiState(props.guiMessageBroker, GuiState.ShowDashboardSettingUsage);
+    const showHighlight = useDashboardSettingInstanceTopic(
+        props.instance,
+        DashboardSettingInstanceTopic.SHOW_HIGHLIGHT,
+    );
+
+    const setActiveDashboardSettingUsageShown = useSetGuiState(
+        props.guiMessageBroker,
+        GuiState.ShowDashboardSettingUsage,
+    );
 
     const annotations: SettingAnnotation[] = [];
     if (sourceCount === 0) {
@@ -217,6 +225,23 @@ function DashboardSettingField(props: DashboardSettingFieldProps): React.ReactNo
                     </div>
                     {isSettling && <Setting.Overlay type="loading" />}
                 </div>
+                <Tooltip content={`Showing module highlights for "${definition.label}". Click to lock`} side="right">
+                    <Button
+                        pressed={showHighlight}
+                        aria-label={`Remove ${definition.label}`}
+                        disabled={props.removeDisabled}
+                        focusableWhenDisabled
+                        iconOnly
+                        size="small"
+                        tone="neutral"
+                        variant="ghost"
+                        onClick={() => props.instance.setHighlight(!showHighlight)}
+                        // TODO:
+                        // onPointerEnter={}
+                    >
+                        <Highlight />
+                    </Button>
+                </Tooltip>
                 <Tooltip content={`Remove "${definition.label}" from the dashboard settings`} side="right">
                     <Button
                         aria-label={`Remove ${definition.label}`}
