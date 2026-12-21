@@ -1,4 +1,4 @@
-import type React from "react";
+import React from "react";
 
 import { Add, Close, Delete, Tune } from "@mui/icons-material";
 
@@ -13,6 +13,8 @@ import {
 } from "@framework/DashboardSettings/DashboardSettingInstance";
 import { DashboardSettingRegistry } from "@framework/DashboardSettings/DashboardSettingRegistry";
 import type { DashboardSettingsService } from "@framework/DashboardSettings/DashboardSettingsService";
+import type { GuiMessageBroker } from "@framework/GuiMessageBroker";
+import { GuiState, useSetGuiState } from "@framework/GuiMessageBroker";
 import { PrivateWorkbenchSessionTopic } from "@framework/internal/WorkbenchSession/PrivateWorkbenchSession";
 import { Button } from "@lib/components/Button";
 import { Menu } from "@lib/components/Menu";
@@ -24,6 +26,7 @@ import { useActiveDashboard } from "../../ActiveDashboardBoundary";
 import { useActiveSession } from "../../ActiveSessionBoundary";
 
 export type DashboardSettingsPanelProps = {
+    guiMessageBroker: GuiMessageBroker;
     onClose: () => void;
 };
 
@@ -68,8 +71,9 @@ export function DashboardSettingsPanel(props: DashboardSettingsPanelProps): Reac
                             <DashboardSettingField
                                 key={instance.getDefinition().key}
                                 instance={instance}
-                                onRemove={() => dashboardSettingsService.removeSetting(instance.getDefinition())}
+                                guiMessageBroker={props.guiMessageBroker}
                                 removeDisabled={isSnapshot}
+                                onRemove={() => dashboardSettingsService.removeSetting(instance.getDefinition())}
                             />
                         ))}
                     </Setting.Panel>
@@ -133,12 +137,17 @@ function AddDashboardSettingMenu(props: AddDashboardSettingMenuProps): React.Rea
 
 type DashboardSettingFieldProps = {
     instance: DashboardSettingInstance<any, any>;
-    onRemove: () => void;
+    guiMessageBroker: GuiMessageBroker;
     removeDisabled: boolean;
+    onRemove: () => void;
 };
+
+const MEDIUM_DELAY = 800;
 
 function DashboardSettingField(props: DashboardSettingFieldProps): React.ReactNode {
     const definition = props.instance.getDefinition();
+
+    const showDbsUsageTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
     const value = useDashboardSettingInstanceTopic(props.instance, DashboardSettingInstanceTopic.VALUE);
     const valueSource = useDashboardSettingInstanceTopic(props.instance, DashboardSettingInstanceTopic.VALUE_SOURCE);
@@ -146,6 +155,8 @@ function DashboardSettingField(props: DashboardSettingFieldProps): React.ReactNo
     const constraints = useDashboardSettingInstanceTopic(props.instance, DashboardSettingInstanceTopic.CONSTRAINTS);
     const isSettling = useDashboardSettingInstanceTopic(props.instance, DashboardSettingInstanceTopic.IS_SETTLING);
     const sourceCount = useDashboardSettingInstanceTopic(props.instance, DashboardSettingInstanceTopic.SOURCE_COUNT);
+
+    const setActiveDashboardSettingUsageShown = useSetGuiState(props.guiMessageBroker, GuiState.ShowDashboardSettingUsage);
 
     const annotations: SettingAnnotation[] = [];
     if (sourceCount === 0) {
@@ -160,8 +171,33 @@ function DashboardSettingField(props: DashboardSettingFieldProps): React.ReactNo
         });
     }
 
+    function handleLabelPointerEnter() {
+        showDbsUsageTimeoutRef.current = setTimeout(() => {
+            setActiveDashboardSettingUsageShown(props.instance.getDefinition());
+        }, MEDIUM_DELAY);
+    }
+
+    function handleLabelPointerLeave() {
+        if (showDbsUsageTimeoutRef.current) {
+            clearTimeout(showDbsUsageTimeoutRef.current);
+            showDbsUsageTimeoutRef.current = null;
+        }
+        setActiveDashboardSettingUsageShown(null);
+    }
+
     return (
-        <Setting.Field label={definition.label} annotations={annotations}>
+        <Setting.Field
+            label={
+                <div
+                    className="contents"
+                    onPointerEnter={handleLabelPointerEnter}
+                    onPointerLeave={handleLabelPointerLeave}
+                >
+                    {definition.label}
+                </div>
+            }
+            annotations={annotations}
+        >
             <div className="gap-x-2xs flex min-h-8 items-center">
                 {/* Only the value is covered while settling - a source that never settles must not keep the setting
                     from being removed */}

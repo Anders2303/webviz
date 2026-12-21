@@ -1,3 +1,5 @@
+import { REALIZATION_DASHBOARD_SETTING } from "@framework/DashboardSettings/definitions/realization";
+import { TIME_DASHBOARD_SETTING } from "@framework/DashboardSettings/definitions/time";
 import { ModuleCategory, ModuleDevState } from "@framework/Module";
 import { ModuleDataTagId } from "@framework/ModuleDataTags";
 import { ModuleRegistry } from "@framework/ModuleRegistry";
@@ -23,4 +25,7 @@ ModuleRegistry.registerModule<Interfaces, SerializedState>({
     channelDefinitions: channelDefs,
     description,
     serializedStateSchema: SERIALIZED_STATE_SCHEMA,
+    dashboardSettingUsage: {
+        highlights: [TIME_DASHBOARD_SETTING, REALIZATION_DASHBOARD_SETTING],
+    },
 });

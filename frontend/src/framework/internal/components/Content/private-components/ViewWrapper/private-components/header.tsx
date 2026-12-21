@@ -62,6 +62,11 @@ export const Header: React.FC<HeaderProps> = (props) => {
     const statusEntries = usePublishSubscribeTopicValue(statusManager, ModuleInstanceStatusManagerTopic.STATUSES);
     const isLoading = usePublishSubscribeTopicValue(statusManager, ModuleInstanceStatusManagerTopic.LOADING);
 
+    const showDashboardSettingUsage = useGuiValue(guiMessageBroker, GuiState.ShowDashboardSettingUsage);
+    const { provides = [], highlights = [] } = props.moduleInstance.getModule().getDashboardSettingsUsage() ?? {};
+    const providesDbs = showDashboardSettingUsage ? provides.includes(showDashboardSettingUsage) : false;
+    const highlightsDbs = showDashboardSettingUsage ? highlights.includes(showDashboardSettingUsage) : false;
+
     const persistedSettingsInvalid = useModuleInstanceTopicValue(
         props.moduleInstance,
         ModuleInstanceTopic.HAS_INVALID_PERSISTED_SETTINGS,
@@ -174,6 +179,13 @@ export const Header: React.FC<HeaderProps> = (props) => {
             )}
             onDoubleClick={handleDoubleClick}
         >
+            {(providesDbs || highlightsDbs) && (
+                <div className="gap-2xs outline-info-strong z-overlay bg-neutral/60 pt-2xs absolute inset-0 flex items-center justify-center outline-3 -outline-offset-4 outline-dashed">
+                    {providesDbs && <Badge badgeContent="Provides" tone="info" />}
+                    {highlightsDbs && <Badge badgeContent="Highlights" tone="info" />}
+                </div>
+            )}
+
             <ModuleLoadingBar moduleInstance={props.moduleInstance} />
 
             <ModuleTitle

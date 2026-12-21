@@ -13,6 +13,7 @@ import { ModuleInstance, ModuleInstanceTopic } from "./ModuleInstance";
 import type { DrawPreviewFunc } from "./Preview";
 import type { SyncSettingKey } from "./SyncSettings";
 import type { SyncSettingsService } from "./SyncSettingsService";
+import type { DashboardSettingUsageDefinition } from "./types/dashboardSettings";
 import type { ChannelDefinition, ChannelReceiverDefinition } from "./types/dataChannnel";
 import type { InterfaceBaseType, InterfaceInitialization } from "./UniDirectionalModuleComponentsInterface";
 import type { WorkbenchSession } from "./WorkbenchSession";
@@ -174,6 +175,7 @@ export type ModuleOptions<TSerializedState extends ModuleComponentsStateBase> = 
     channelReceiverDefinitions?: ChannelReceiverDefinition[];
     onInstanceUnloadFunc?: OnInstanceUnloadFunc;
     serializedStateSchema?: ModuleStateSchema<TSerializedState>;
+    dashboardSettingUsage?: DashboardSettingUsageDefinition;
 };
 
 export class Module<TInterfaceTypes extends ModuleInterfaceTypes, TSerializedState extends ModuleComponentsStateBase> {
@@ -204,6 +206,7 @@ export class Module<TInterfaceTypes extends ModuleInterfaceTypes, TSerializedSta
     private _dataTagIds: ModuleDataTagId[];
     private _serializedStateSchema: ModuleStateSchema<TSerializedState> | null;
     private _serializationFunctions: ModuleComponentSerializationFunctions<TSerializedState> | undefined;
+    private _dashboardSettingsUsage: DashboardSettingUsageDefinition | null;
 
     constructor(options: ModuleOptions<TSerializedState>) {
         this._name = options.name;
@@ -220,6 +223,7 @@ export class Module<TInterfaceTypes extends ModuleInterfaceTypes, TSerializedSta
         this._channelReceiverDefinitions = options.channelReceiverDefinitions ?? null;
         this._dataTagIds = options.dataTagIds ?? [];
         this._serializedStateSchema = options.serializedStateSchema ?? null;
+        this._dashboardSettingsUsage = options.dashboardSettingUsage ?? null;
     }
 
     getSerializedStateSchema(): ModuleStateSchema<TSerializedState> | null {
@@ -304,6 +308,10 @@ export class Module<TInterfaceTypes extends ModuleInterfaceTypes, TSerializedSta
 
     getSyncableSettingKeys(): SyncSettingKey[] {
         return this._syncableSettingKeys;
+    }
+
+    getDashboardSettingsUsage(): DashboardSettingUsageDefinition | null {
+        return this._dashboardSettingsUsage;
     }
 
     hasSyncableSettingKey(key: SyncSettingKey): boolean {

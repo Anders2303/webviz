@@ -14,6 +14,7 @@ import { Module } from "./Module";
 import type { ModuleDataTagId } from "./ModuleDataTags";
 import type { DrawPreviewFunc } from "./Preview";
 import type { SyncSettingKey } from "./SyncSettings";
+import type { DashboardSettingUsageDefinition } from "./types/dashboardSettings";
 import type { ChannelDefinition, ChannelReceiverDefinition } from "./types/dataChannnel";
 import type { InterfaceInitialization } from "./UniDirectionalModuleComponentsInterface";
 
@@ -26,6 +27,7 @@ export type RegisterModuleOptions<TSerializedStateDef extends ModuleComponentsSt
     syncableSettingKeys?: SyncSettingKey[];
     channelDefinitions?: ChannelDefinition[];
     channelReceiverDefinitions?: ChannelReceiverDefinition[];
+    dashboardSettingUsage?: DashboardSettingUsageDefinition;
     preview?: DrawPreviewFunc;
     description?: string;
     onInstanceUnload?: OnInstanceUnloadFunc;
@@ -82,6 +84,7 @@ export class ModuleRegistry {
             syncableSettingKeys: options.syncableSettingKeys ?? [],
             channelDefinitions: options.channelDefinitions,
             channelReceiverDefinitions: options.channelReceiverDefinitions,
+            dashboardSettingUsage: options.dashboardSettingUsage,
             drawPreviewFunc: options.preview,
             onInstanceUnloadFunc: options.onInstanceUnload,
             description: options.description,

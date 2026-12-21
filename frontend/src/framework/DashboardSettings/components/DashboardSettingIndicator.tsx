@@ -32,6 +32,7 @@ export function DashboardSettingIndicator(props: DashboardSettingIndicatorProps)
                     size="small"
                     iconOnly
                     variant="ghost"
+                    tone="neutral"
                     onClick={props.onAddToDashboardSettings}
                 >
                     <Tune fontSize="inherit" />

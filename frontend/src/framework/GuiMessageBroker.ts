@@ -4,6 +4,7 @@ import { isDevMode } from "@lib/utils/devMode";
 import type { Size2D } from "@lib/utils/geometry";
 import type { Vec2 } from "@lib/utils/vec2";
 
+import type { DashboardSettingDefinition } from "./DashboardSettings/DashboardSettingDefinition";
 import type { EnsembleLoadingErrorInfoMap, EnsembleLoadingWarningInfoMap } from "./internal/EnsembleSetLoader";
 import type { SessionPersistenceAction } from "./internal/WorkbenchSession/WorkbenchSessionManager";
 import type { UnsavedChangesAction } from "./types/unsavedChangesAction";
@@ -55,6 +56,7 @@ export enum GuiState {
     EnsembleLoadingWarningInfoDialogOpen = "ensembleLoadingWarningInfoDialogOpen",
     IsActionBarVisible = "isActionBarVisible",
     DashboardSettingsPanelVisible = "dashboardSettingsPanelVisible",
+    ShowDashboardSettingUsage = "showDashboardSettingUsage",
 }
 
 export enum GuiEvent {
@@ -155,6 +157,7 @@ type GuiStateValueTypes = {
     [GuiState.EnsembleLoadingWarningInfoDialogOpen]: boolean;
     [GuiState.IsActionBarVisible]: boolean;
     [GuiState.DashboardSettingsPanelVisible]: boolean;
+    [GuiState.ShowDashboardSettingUsage]: DashboardSettingDefinition<any, any> | null;
 };
 
 const defaultStates: Map<GuiState, any> = new Map();
@@ -190,6 +193,7 @@ defaultStates.set(GuiState.EnsembleLoadingWarningInfoDialogOpen, false);
 defaultStates.set(GuiState.IsActionBarVisible, true);
 defaultStates.set(GuiState.DashboardSettingsPanelVisible, false);
 defaultStates.set(GuiState.IsSwitchingDashboard, false);
+defaultStates.set(GuiState.ShowDashboardSettingUsage, null);
 
 const persistentStates: GuiState[] = [
     GuiState.LeftSettingsPanelIsCollapsed,
